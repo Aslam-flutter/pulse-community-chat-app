@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "857736952112",
+    "project_id": "pulse-community-app-firebase",
+    "storage_bucket": "pulse-community-app-firebase.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:857736952112:android:1537d8def9de867310b0f5",
+        "android_client_info": {
+          "package_name": "com.example.pulse_community"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAPm21jkRDAQRRk7Y3H2pm2UYTYFVbclnI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
