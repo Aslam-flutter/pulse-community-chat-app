@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:pulse_community/core/services/auth_services.dart';
 import 'package:pulse_community/core/services/firebase_services.dart';
 import 'package:pulse_community/model/model_page.dart';
@@ -67,6 +68,7 @@ class HomeScreen extends StatelessWidget {
               StreamBuilder(
                 stream: FirebaseFirestore.instance
                     .collection("comment")
+                    .orderBy("date", descending: false)
                     .snapshots(),
                 builder: (context, asyncSnapshot) {
                   if (asyncSnapshot.connectionState ==
@@ -79,11 +81,14 @@ class HomeScreen extends StatelessWidget {
                   if (comments.isEmpty) {
                     return Center(child: Text('No comments'));
                   }
+
                   return ListView.separated(
                     shrinkWrap: true,
                     physics: NeverScrollableScrollPhysics(),
                     itemCount: comments.length,
                     itemBuilder: (context, index) {
+                      DateTime time = comments[index]["date"].toDate();
+                      String formattedTime = DateFormat('hh:mm a').format(time);
                       final currentUser = FirebaseAuth.instance.currentUser;
 
                       final commentUid =
@@ -94,100 +99,142 @@ class HomeScreen extends StatelessWidget {
                           //     FirebaseAuth.instance.currentUser!.uid ==
                           //     comments[index]["uid"];
                           // return isMe
-                          ? Container(
-                              decoration: BoxDecoration(
-                                color: Colors.green[100],
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              padding: EdgeInsets.all(10),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.end,
-                                      children: [
-                                        Text(
-                                          comments[index]['name'],
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 20,
-                                          ),
-                                        ),
-                                        Text(
-                                          comments[index]['comment'],
-                                          style: TextStyle(fontSize: 18),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(width: 10),
-                                  CircleAvatar(
-                                    radius: 24,
-                                    backgroundColor: Colors.white,
-                                    child: Text(
-                                      comments[index]['name'][0]
-                                          .toString()
-                                          .toUpperCase(),
+                          ? Align(
+                              alignment: Alignment.centerRight,
+                              child: Container(
+                                constraints: BoxConstraints(
+                                  maxWidth:
+                                      MediaQuery.of(context).size.width * 0.7,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.green[100],
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      formattedTime,
                                       style: TextStyle(
-                                        color: Colors.black,
-                                        fontSize: 22,
                                         fontWeight: FontWeight.bold,
+                                        fontSize: 8,
+                                        color: Colors.green[600],
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    SizedBox(width: 10),
+                                    Flexible(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.end,
+                                        children: [
+                                          Text(
+                                            comments[index]['name'],
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                          Text(
+                                            comments[index]['comment'],
+                                            softWrap: true,
+                                            overflow: TextOverflow.visible,
+                                            style: TextStyle(fontSize: 14),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    SizedBox(width: 10),
+                                    CircleAvatar(
+                                      radius: 16,
+                                      backgroundColor: Colors.white,
+                                      child: Text(
+                                        comments[index]['name'][0]
+                                            .toString()
+                                            .toUpperCase(),
+                                        style: TextStyle(
+                                          color: Colors.black,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ) //////////////////////////////////
-                          : Container(
-                              decoration: BoxDecoration(
-                                color: Colors.blue[100],
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              padding: EdgeInsets.all(10),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  CircleAvatar(
-                                    radius: 24,
-                                    backgroundColor: Colors.white,
-                                    child: Text(
-                                      comments[index]['name'][0]
-                                          .toString()
-                                          .toUpperCase(),
-                                      style: TextStyle(
-                                        color: Colors.black,
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.bold,
+                          : Align(
+                              alignment: Alignment.centerLeft,
+                              child: Container(
+                                constraints: BoxConstraints(
+                                  maxWidth:
+                                      MediaQuery.of(context).size.width * 0.7,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.blue[100],
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 16,
+                                      backgroundColor: Colors.white,
+                                      child: Text(
+                                        comments[index]['name'][0]
+                                            .toString()
+                                            .toUpperCase(),
+                                        style: TextStyle(
+                                          color: Colors.black,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          comments[index]['name'],
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 20,
+                                    SizedBox(width: 10),
+                                    Flexible(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            comments[index]['name'],
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 16,
+                                            ),
                                           ),
-                                        ),
-                                        Text(
-                                          comments[index]['comment'],
-                                          style: TextStyle(fontSize: 18),
-                                        ),
-                                      ],
+                                          Text(
+                                            comments[index]['comment'],
+                                            softWrap: true,
+                                            overflow: TextOverflow.visible,
+                                            style: TextStyle(fontSize: 14),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                    SizedBox(width: 10),
+                                    Text(
+                                      formattedTime,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 8,
+                                        color: Colors.blue[300],
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             );
                     },
